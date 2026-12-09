@@ -20,6 +20,8 @@ interface EtatAbonnement { etat: Etat; jours_restants: number | null; date_fin: 
 interface MembreResult {
   id: number; nom: string; first_name: string; last_name: string;
   email: string; phone: string; abonne_actif: boolean; etat_abonnement?: EtatAbonnement;
+  // Renouvellement à date anniversaire (Y-m-d) : ancienne échéance si 15 jours de retard ou moins, sinon aujourd'hui
+  date_renouvellement_proposee?: string;
 }
 interface Product {
   id: number; slug: string; nom: string; prix: number; devise: string;
@@ -36,13 +38,35 @@ const MULTI_MOIS_MAX = 12;
 const MULTI_SEANCES_SLUGS = ['seance_personal_training'];
 const MULTI_SEANCES_MAX = 20;
 
-// Date de fin estimée : aujourd'hui + n mois, sans déborder sur le mois suivant (31/10 + 4 mois = 28/02).
-const finEstimee = (nombreMois: number): string => {
-  const auj = new Date();
-  const cible = new Date(auj.getFullYear(), auj.getMonth() + nombreMois, 1);
+// Date du jour au format Y-m-d (heure locale), pour le champ « Date de renouvellement ».
+const isoLocal = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const aujourdhuiIso = (): string => isoLocal(new Date());
+const depuisIso = (iso: string): Date => { const [a, m, j] = iso.split('-').map(Number); return new Date(a, m - 1, j); };
+const isoVersFr = (iso: string): string => depuisIso(iso).toLocaleDateString('fr-FR');
+// Limite basse du champ date : 3 mois en arrière (aligné avec CaisseApiController::DATE_DEBUT_MAX_PASSE_MOIS).
+const dateMinRenouvellement = (): string => { const d = new Date(); d.setMonth(d.getMonth() - 3); return isoLocal(d); };
+
+// Ajoute n mois sans déborder sur le mois suivant (31/10 + 4 mois = 28/02), comme addMonthsNoOverflow.
+const ajouterMois = (debut: Date, n: number): Date => {
+  const cible = new Date(debut.getFullYear(), debut.getMonth() + n, 1);
   const dernierJour = new Date(cible.getFullYear(), cible.getMonth() + 1, 0).getDate();
-  cible.setDate(Math.min(auj.getDate(), dernierJour));
-  return cible.toLocaleDateString('fr-FR');
+  cible.setDate(Math.min(debut.getDate(), dernierJour));
+  return cible;
+};
+
+// Date de fin estimée d'un abonnement durée à partir de la date de début choisie.
+const finEstimee = (product: Product, nombreMois: number, debutIso: string): string => {
+  const debut = depuisIso(debutIso || aujourdhuiIso());
+  const v = product.duree_valeur ?? 1;
+  let fin: Date;
+  switch (product.duree_unite) {
+    case 'day':  fin = new Date(debut); fin.setDate(fin.getDate() + v); break;
+    case 'week': fin = new Date(debut); fin.setDate(fin.getDate() + 7 * v); break;
+    case 'year': fin = ajouterMois(debut, 12 * v); break;
+    default:     fin = ajouterMois(debut, v * nombreMois);
+  }
+  return fin.toLocaleDateString('fr-FR');
 };
 
 // Une promotion = un produit dont le slug commence par « promo_ » ou qui a un prix barré.
@@ -53,6 +77,7 @@ interface Recu {
   produit: { nom: string; type: string; slug: string };
   montant: number; devise: string; mode_paiement: string;
   date_fin: string | null; abonne_actif: boolean; is_renewal: boolean; enregistre_par: string; centre: string;
+  date_debut?: string | null;
   etat_abonnement?: EtatAbonnement; qr_url?: string | null;
   carnet?: { type?: string; entrees_total: number; valable_jusqu_au: string | null; statut: string } | null;
   remise?: { prix_normal: number; montant: number; motif: string | null } | null;
@@ -285,6 +310,12 @@ const RecuModal: React.FC<{ recu: Recu; onNew: () => void; onClose: () => void }
             <div className="flex justify-between text-emerald-700"><span>Remise{recu.remise.motif ? ` (${recu.remise.motif})` : ''}</span><span>− {fmtXOF(recu.remise.montant)}</span></div>
           </div>
         )}
+        {recu.date_fin && recu.date_debut && (
+          <div className="border-t pt-3 flex justify-between">
+            <span className="text-gray-500">Début de l'abonnement</span>
+            <span className="font-semibold text-gray-800">{recu.date_debut}</span>
+          </div>
+        )}
         {recu.date_fin && (
           <div className="border-t pt-3 flex justify-between">
             <span className="text-gray-500">Expire le</span>
@@ -470,6 +501,8 @@ const CaisseInterface: React.FC<{ caisseUser: CaisseUser; onLogout: () => void }
   const [mode, setMode]           = useState<'wave'|'orange_money'|'cash'|''>('');
   const [isRenewal, setIsRenewal] = useState(false);
   const [nombreMois, setNombreMois] = useState(1);
+  // Date de début de l'abonnement (Y-m-d) : pré-remplie avec la date anniversaire, modifiable par le coach
+  const [dateDebut, setDateDebut] = useState('');
   // Remise (admins uniquement) : montant retiré du prix et motif obligatoire
   const [remise, setRemise] = useState('');
   const [remiseMotif, setRemiseMotif] = useState('');
@@ -530,7 +563,16 @@ const CaisseInterface: React.FC<{ caisseUser: CaisseUser; onLogout: () => void }
   const remiseIncomplete = montantRemise > 0 && (remiseMotif.trim() === '' || remiseTropGrande);
 
   const selectMembre = (m: MembreResult) => { setMembre(m); setResults([]); setQuery(''); setStep('product'); };
-  const selectProduct = (p: Product) => { setProduct(p); setNombreMois(1); setRemise(''); setRemiseMotif(''); setStep('payment'); };
+  // Abonnement à date de début choisie : tous les produits durée sauf le Day Pass (valable le jour même)
+  const avecDateDebut = !!product && product.type === 'duree' && product.slug !== 'daypass';
+  const selectProduct = (p: Product) => {
+    setProduct(p); setNombreMois(1); setRemise(''); setRemiseMotif('');
+    const proposee = membre?.date_renouvellement_proposee || aujourdhuiIso();
+    setDateDebut(proposee);
+    // Date anniversaire différente d'aujourd'hui = client qui renouvelle
+    if (p.type === 'duree' && p.slug !== 'daypass' && proposee !== aujourdhuiIso()) setIsRenewal(true);
+    setStep('payment');
+  };
 
   const submitTransaction = async () => {
     if (!membre||!product||!mode) return;
@@ -542,13 +584,14 @@ const CaisseInterface: React.FC<{ caisseUser: CaisseUser; onLogout: () => void }
         ...(multiMois && nombreMois > 1 ? { nombre_mois: nombreMois } : {}),
         ...(multiSeances && nombreMois > 1 ? { nombre_seances: nombreMois } : {}),
         ...(montantRemise > 0 ? { remise_montant: montantRemise, remise_motif: remiseMotif.trim() } : {}),
+        ...(avecDateDebut && dateDebut ? { date_debut: dateDebut } : {}),
       });
       setRecu(res.data); setStep('done');
     } catch(e:any){ setError(e?.message??'Erreur lors de la transaction.'); }
     finally { setSubmitting(false); }
   };
 
-  const resetForm = () => { setPartenaire(null);setQPart('');setResPart([]); setStep('search');setMembre(null);setProduct(null);setMode('');setIsRenewal(false);setNombreMois(1);setRemise('');setRemiseMotif('');setRecu(null);setError(null);setQuery('');setResults([]); };
+  const resetForm = () => { setPartenaire(null);setQPart('');setResPart([]); setStep('search');setMembre(null);setProduct(null);setMode('');setIsRenewal(false);setNombreMois(1);setDateDebut('');setRemise('');setRemiseMotif('');setRecu(null);setError(null);setQuery('');setResults([]); };
 
   const loadJour = async () => {
     try { const r = await caisseApi.get<JourData>('/caisse/transactions/jour'); setJourData(r); setShowJour(true); }
@@ -761,7 +804,25 @@ const CaisseInterface: React.FC<{ caisseUser: CaisseUser; onLogout: () => void }
                 {multiSeances ? (
                   <p className="text-xs text-gray-500">{nombreMois} × {fmtXOF(product.prix)} — séances sans date limite.</p>
                 ) : (
-                <p className="text-xs text-gray-500">Accès jusqu'au <span className="font-semibold text-gray-800">{finEstimee(nombreMois)}</span> (à partir d'aujourd'hui).</p>
+                <p className="text-xs text-gray-500">Accès jusqu'au <span className="font-semibold text-gray-800">{finEstimee(product, nombreMois, dateDebut)}</span> (à partir du {isoVersFr(dateDebut || aujourdhuiIso())}).</p>
+                )}
+              </div>
+            )}
+            {avecDateDebut && product && (
+              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-2">
+                <label htmlFor="date-renouvellement" className="text-sm font-semibold text-gray-900 block">Date de renouvellement</label>
+                <input id="date-renouvellement" type="date" value={dateDebut} min={dateMinRenouvellement()}
+                  onChange={e => setDateDebut(e.target.value)}
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-black" />
+                <p className="text-xs text-gray-500">
+                  {membre?.date_renouvellement_proposee && membre.date_renouvellement_proposee !== aujourdhuiIso()
+                    ? <>Date anniversaire proposée : <span className="font-semibold text-gray-800">{isoVersFr(membre.date_renouvellement_proposee)}</span> (fin de l'abonnement précédent).</>
+                    : <>Proposée : aujourd'hui (nouveau client ou plus de 15 jours de retard).</>}
+                  {' '}Accès jusqu'au <span className="font-semibold text-gray-800">{finEstimee(product, moisVendus, dateDebut)}</span>.
+                </p>
+                {dateDebut !== (membre?.date_renouvellement_proposee || aujourdhuiIso()) && (
+                  <button type="button" onClick={() => setDateDebut(membre?.date_renouvellement_proposee || aujourdhuiIso())}
+                    className="text-xs text-gray-500 underline">Revenir à la date proposée</button>
                 )}
               </div>
             )}
