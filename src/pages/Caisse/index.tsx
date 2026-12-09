@@ -801,10 +801,9 @@ const CaisseInterface: React.FC<{ caisseUser: CaisseUser; onLogout: () => void }
                     </button>
                   ))}
                 </div>
-                {multiSeances ? (
+                {/* Pour le Mensuel, la date de fin s'affiche sous « Date de renouvellement » */}
+                {multiSeances && (
                   <p className="text-xs text-gray-500">{nombreMois} × {fmtXOF(product.prix)} — séances sans date limite.</p>
-                ) : (
-                <p className="text-xs text-gray-500">Accès jusqu'au <span className="font-semibold text-gray-800">{finEstimee(product, nombreMois, dateDebut)}</span> (à partir du {isoVersFr(dateDebut || aujourdhuiIso())}).</p>
                 )}
               </div>
             )}
