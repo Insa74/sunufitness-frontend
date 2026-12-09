@@ -79,7 +79,7 @@ const HomePage: React.FC = () => {
           <path d="M12 2C10.9 2 10 2.9 10 4s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-2 18h4v-2h-4v2zm8-6c0-1.1-.9-2-2-2h-1V8c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v4H8c-1.1 0-2 .9-2 2v6h2v-2h8v2h2v-6z"/>
         </svg>
       ),
-      image: '/images/img_rectangle_24.png',
+      image: '/images/img_rectangle_24.webp',
       title: 'MUSCULATION & CARDIO',
       description:
         'Accédez à des machines performantes et des espaces dédiés pour sculpter votre corps et améliorer votre endurance.',
@@ -464,7 +464,7 @@ const HomePage: React.FC = () => {
           {/* Hero Background Image with Overlays */}
           <div
             className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat animate-scale-in"
-            style={{ backgroundImage: "url('/images/home.jpeg')" }}
+            style={{ backgroundImage: "url('/images/home.webp')" }}
           >
             {/* Dark Overlay */}
             <div className="absolute inset-0 bg-global-background1 opacity-60"></div>
@@ -711,7 +711,7 @@ const HomePage: React.FC = () => {
               <div className="relative w-full lg:w-[45%] flex justify-center lg:justify-start mb-8 lg:mb-0 animate-slide-in-left">
                 <div className="relative w-[280px] sm:w-[320px] md:w-[380px] lg:w-[480px] xl:w-[580px] h-[300px] sm:h-[350px] md:h-[420px] lg:h-[530px] xl:h-[670px]">
                   <img
-                    src="/images/about.png"
+                    src="/images/about.webp"
                     alt="Fitness training"
                     className="absolute top-[8px] sm:top-[12px] md:top-[15px] lg:top-[18px] xl:top-[20px] left-[20px] sm:left-[25px] md:left-[30px] lg:left-[40px] xl:left-[62px] w-[240px] sm:w-[270px] md:w-[320px] lg:w-[400px] xl:w-[518px] h-[280px] sm:h-[320px] md:h-[380px] lg:h-[480px] xl:h-[630px] object-cover rounded-[5px] shadow-lg hover:scale-105 transition-transform duration-500 cursor-pointer"
                   />
@@ -897,7 +897,7 @@ const HomePage: React.FC = () => {
                     </div>
                     <div className="flex flex-col justify-start items-center w-full bg-global-background6 rounded-[10px] shadow-[0px_4px_4px_#0000003f] p-[20px] sm:p-[24px] service-card">
                       <img
-                        src="/images/img_rectangle_24_1.png"
+                        src="/images/img_rectangle_24_1.webp"
                         alt="Private coaching session"
                         className="w-full h-[180px] sm:h-[200px] object-cover rounded-[3px] hover:scale-105 transition-transform duration-500"
                       />
@@ -961,7 +961,7 @@ const HomePage: React.FC = () => {
                       <div className="flex flex-col justify-between w-full bg-global-background6 rounded-[10px] shadow-[0px_4px_4px_#0000003f] p-[21px] sm:p-[24px] md:p-[26px] lg:p-[28px] h-[380px] service-card">
                         <div className="flex flex-col">
                           <img
-                            src="/images/img_rectangle_24_1.png"
+                            src="/images/img_rectangle_24_1.webp"
                             alt="Private coaching session"
                             className="w-full h-[161px] sm:h-[185px] md:h-[200px] lg:h-[214px] object-cover rounded-[3px] hover:scale-105 transition-transform duration-500"
                           />
@@ -981,7 +981,7 @@ const HomePage: React.FC = () => {
                 {/* CTA Section with Background */}
                 <div
                   className="w-full h-[229px] sm:h-[320px] md:h-[389px] lg:h-[458px] bg-cover bg-center relative mt-[150px] sm:mt-[200px] md:mt-[250px] lg:mt-[300px] animate-scale-in delay-800"
-                  style={{ backgroundImage: "url('/images/img_rectangle_20.png')" }}
+                  style={{ backgroundImage: "url('/images/img_rectangle_20.webp')" }}
                 >
                   <div className="absolute inset-0 bg-[linear-gradient(104deg,#05835ee5_0%,_#000000e5_100%)]"></div>
                   <div className="relative z-10 flex flex-col gap-[20px] sm:gap-[25px] md:gap-[28px] lg:gap-[30px] justify-center lg:justify-end items-center w-full h-full px-[20px] sm:px-[30px] md:px-[35px] lg:px-[40px] lg:pb-[60px]">

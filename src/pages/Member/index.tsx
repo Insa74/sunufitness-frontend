@@ -183,7 +183,7 @@ const MemberPage: React.FC = () => {
       <div className="relative">
         <div 
           className="relative w-full h-[250px] sm:h-[280px] md:h-[320px] lg:h-[350px] bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/images/membre/member_bg.png')" }}
+          style={{ backgroundImage: "url('/images/membre/member_bg.webp')" }}
         >
           {/* Green Gradient Overlay - Strong left, fade right */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#05835e]/90 via-[#05835e]/60 to-transparent"></div>

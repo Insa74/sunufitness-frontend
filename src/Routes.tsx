@@ -1,47 +1,54 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
-// Import page components
+// Pages chargées à la demande (code-splitting) : la page d'accueil reste dans le bundle principal
 import HomePage from './pages/Home';
-import ServicesPage from './pages/Services';
-import PaymentPage from './pages/Payment';
-import ReservationPage from './pages/Reservation';
-import MemberPage from './pages/Member';
-import LoginPage from './pages/Auth/Login';
-import RegisterPage from './pages/Auth/Register';
-import ForgotPasswordPage from './pages/Auth/ForgotPassword';
+const ServicesPage = lazy(() => import('./pages/Services'));
+const PaymentPage = lazy(() => import('./pages/Payment'));
+const ReservationPage = lazy(() => import('./pages/Reservation'));
+const MemberPage = lazy(() => import('./pages/Member'));
+const LoginPage = lazy(() => import('./pages/Auth/Login'));
+const RegisterPage = lazy(() => import('./pages/Auth/Register'));
+const ForgotPasswordPage = lazy(() => import('./pages/Auth/ForgotPassword'));
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminProtectedRoute from './components/AdminProtectedRoute';
-import About from './pages/About';
-import HubPage from './pages/Hub';
-import AdminDashboard from './pages/Admin';
-import AdminSubscriptions from './pages/Admin/Subscriptions';
-import AdminCoaches from './pages/Admin/Coaches';
-import AdminSchedule from './pages/Admin/Schedule';
-import AdminCours from './pages/Admin/Cours';
-import AdminMembres from './pages/Admin/Membres';
-import AdminAccueil from './pages/Admin/Accueil';
-import CaissePage from './pages/Caisse';
-import ScanPage from './pages/Scan';
-import TablettePage from './pages/Tablette';
-import MyQrPage from './pages/MyQr';
-import MemberWorkspace from './pages/Coach/MemberWorkspace';
-import CoachsExternesPage from './pages/CoachsExternes';
+const About = lazy(() => import('./pages/About'));
+const HubPage = lazy(() => import('./pages/Hub'));
+const AdminDashboard = lazy(() => import('./pages/Admin'));
+const AdminSubscriptions = lazy(() => import('./pages/Admin/Subscriptions'));
+const AdminCoaches = lazy(() => import('./pages/Admin/Coaches'));
+const AdminSchedule = lazy(() => import('./pages/Admin/Schedule'));
+const AdminCours = lazy(() => import('./pages/Admin/Cours'));
+const AdminMembres = lazy(() => import('./pages/Admin/Membres'));
+const AdminAccueil = lazy(() => import('./pages/Admin/Accueil'));
+const CaissePage = lazy(() => import('./pages/Caisse'));
+const ScanPage = lazy(() => import('./pages/Scan'));
+const TablettePage = lazy(() => import('./pages/Tablette'));
+const MyQrPage = lazy(() => import('./pages/MyQr'));
+const MemberWorkspace = lazy(() => import('./pages/Coach/MemberWorkspace'));
+const CoachsExternesPage = lazy(() => import('./pages/CoachsExternes'));
 import CoachProtectedRoute from './components/CoachProtectedRoute';
-import AgendaPage from './pages/Agenda';
-import PreferencesPage from './pages/Preferences';
-import MenuBoissonsPage from './pages/MenuBoissons';
-import AdminMenuBoissons from './pages/Admin/MenuBoissons';
-import PrepaMarathonPage from './pages/PrepaMarathon';
-import AdminMarathon from './pages/Admin/Marathon';
-import NosCoachesPage from './pages/NosCoaches';
-import AdminCoachesSite from './pages/Admin/CoachesSite';
-import AdminFondateur from './pages/Admin/Fondateur';
+const AgendaPage = lazy(() => import('./pages/Agenda'));
+const PreferencesPage = lazy(() => import('./pages/Preferences'));
+const MenuBoissonsPage = lazy(() => import('./pages/MenuBoissons'));
+const AdminMenuBoissons = lazy(() => import('./pages/Admin/MenuBoissons'));
+const PrepaMarathonPage = lazy(() => import('./pages/PrepaMarathon'));
+const AdminMarathon = lazy(() => import('./pages/Admin/Marathon'));
+const NosCoachesPage = lazy(() => import('./pages/NosCoaches'));
+const AdminCoachesSite = lazy(() => import('./pages/Admin/CoachesSite'));
+const AdminFondateur = lazy(() => import('./pages/Admin/Fondateur'));
 
+
+const PageLoader = () => (
+  <div className="min-h-screen flex items-center justify-center">
+    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
+  </div>
+);
 
 const AppRoutes = () => {
   return (
     <Router>
+      <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/dashboard" element={<HomePage />} />
@@ -80,6 +87,7 @@ const AppRoutes = () => {
         <Route path="/nos-coaches" element={<NosCoachesPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
+      </Suspense>
     </Router>
   );
 };

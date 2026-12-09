@@ -1,7 +1,7 @@
 // Fondateur : section de la page À propos, gérée depuis /admin/fondateur (table site_blocks, clé « fondateur »).
 
 export const CLE_FONDATEUR = 'fondateur';
-export const PHOTO_FONDATEUR_DEFAUT = '/images/pf.png';
+export const PHOTO_FONDATEUR_DEFAUT = '/images/pf.webp';
 
 export interface SiteBlockPublic {
   key: string;

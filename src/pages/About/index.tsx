@@ -69,12 +69,12 @@ const About: React.FC = () => {
 
   // Gallery images using online placeholder images
   const galleryImages = [
-    '/images/espace/WhatsApp Image 2025-11-07 at 11.03.50 (1).jpeg',
-    '/images/espace/WhatsApp Image 2025-11-07 at 11.03.50 (2).jpeg',
-    '/images/espace/WhatsApp Image 2025-11-07 at 11.03.50 (3).jpeg',
-    '/images/espace/WhatsApp Image 2025-11-07 at 11.03.50.jpeg',
-    '/images/espace/WhatsApp Image 2025-11-07 at 11.03.51 (1).jpeg',
-    '/images/espace/WhatsApp Image 2025-11-07 at 11.03.50 (2).jpeg',
+    '/images/espace/WhatsApp Image 2025-11-07 at 11.03.50 (1).webp',
+    '/images/espace/WhatsApp Image 2025-11-07 at 11.03.50 (2).webp',
+    '/images/espace/WhatsApp Image 2025-11-07 at 11.03.50 (3).webp',
+    '/images/espace/WhatsApp Image 2025-11-07 at 11.03.50.webp',
+    '/images/espace/WhatsApp Image 2025-11-07 at 11.03.51 (1).webp',
+    '/images/espace/WhatsApp Image 2025-11-07 at 11.03.50 (2).webp',
   ];
 
   useEffect(() => {
@@ -336,7 +336,7 @@ const About: React.FC = () => {
       <section
         className="relative h-[30rem] bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage: "url('/images/img_rectangle_20.png')",
+          backgroundImage: "url('/images/img_rectangle_20.webp')",
         }}
       >
         <div className="absolute inset-0 bg-black bg-opacity-50" />
@@ -518,7 +518,7 @@ const About: React.FC = () => {
 
             <div className="lg:w-1/2 animate-slide-in-right delay-300">
               <img
-                src="/images/nv.jpeg"
+                src="/images/nv.webp"
                 alt="Notre vision SUNUFITNESS"
                 className="w-full h-[600px] object-cover rounded-2xl shadow-xl hover:scale-105 transition-transform duration-500 cursor-pointer"
               />
