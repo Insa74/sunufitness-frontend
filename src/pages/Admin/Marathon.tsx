@@ -176,7 +176,7 @@ const AdminMarathon: React.FC = () => {
       <header className="bg-black text-white px-4 py-3 flex items-center justify-between">
         <button onClick={() => navigate('/admin')} className="text-sm text-gray-300 hover:text-white">← Hub</button>
         <h1 className="font-bold">Inscrits marathon</h1>
-        <a href="/prepa-marathon" target="_blank" rel="noreferrer" className="text-sm text-gray-300 hover:text-white">Voir ↗</a>
+        <span className="w-10" aria-hidden="true" />
       </header>
 
       <main className="max-w-6xl mx-auto p-4 space-y-4">

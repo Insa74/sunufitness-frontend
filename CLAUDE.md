@@ -37,7 +37,7 @@ Il n'y a ni ESLint ni tests automatisés pour l'instant.
 | `apiClient` (session membre) | `src/services/apiClient.ts` | `API.BASE_URL` → `https://api.sunufitness.com/api` | auth membre, profil, abonnements, réservations, services, newsletter |
 | `caisseApi` / `caisseApiDownload` (session staff, PIN) | `src/services/caisseApiClient.ts` | `API.BASE_URL` → `https://api.sunufitness.com/api` | caisse, admin, agenda, espace coach |
 | `fetch` direct | `Scan`, `MyQr`, `MenuBoissons`, `NosCoaches`, `tokenService` | `API.BASE_URL` via `apiUrl()` | check-in QR, menu public, page publique /nos-coaches, tokens |
-| `fetch` direct | `PrepaMarathon`, `Admin/Marathon`, `components/marathon/*` | `MARATHON_API_BASE` → `https://admin.sunufitness.com/api` (`src/config/marathon.ts`) | Prépa Marathon |
+| `fetch` direct | `Admin/Marathon` | `MARATHON_API_BASE` → `https://admin.sunufitness.com/api` (`src/config/marathon.ts`) | Inscrits Prépa Marathon (admin seulement) |
 | Tiers | `Preferences` (Formspree), `Payment` (liens Wave) | — | — |
 
 - Le CI ne définit aucune variable `VITE_*` : en production, ce sont les valeurs par défaut ci-dessus qui s'appliquent.
@@ -48,7 +48,7 @@ Il n'y a ni ESLint ni tests automatisés pour l'instant.
 - **Un seul backend Laravel** : dépôt `Insa74/sunufitness-backend-`, branche `dev_jerry` (clone local : `~/Downloads/admin_sunufitness_backend`), avec **une seule base MySQL partagée**.
 - **Deux copies du code sur le serveur**, au même commit :
   - `~/api.sunufitness.com/sunu_fitness` → servie sur `api.sunufitness.com` (utilisée par presque tout le frontend) ;
-  - `~/admin.sunufitness.com` → servie sur `admin.sunufitness.com` (utilisée par la Prépa Marathon).
+  - `~/admin.sunufitness.com` → servie sur `admin.sunufitness.com` (utilisée par l'admin des inscrits marathon).
 - Toute mise à jour du backend = `git pull` dans **les deux** dossiers, puis `php artisan route:clear` dans chacun.
 - Une migration ne se lance **qu'une seule fois** (la base est partagée).
 - C'est Insa qui fait ces opérations sur le serveur : ne jamais les lancer soi-même. Les rappeler à la fin d'une tâche qui touche le backend.
@@ -64,7 +64,7 @@ Il n'y a ni ESLint ni tests automatisés pour l'instant.
 ## Organisation du code
 
 - `src/pages/*` : une page par dossier ; `src/pages/Admin/*` pour les modules admin.
-- `src/components/{common,marathon,ui}` ; les gardes de routes dans `src/components/*ProtectedRoute.tsx`.
+- `src/components/{common,ui}` ; les gardes de routes dans `src/components/*ProtectedRoute.tsx`.
 - `src/config/` : `api.ts` (endpoints, `apiUrl`), `marathon.ts`, `storageKeys.ts`.
 - `src/context/AuthContext.tsx` : session membre (tokens dans `localStorage`).
 - Pour le staff, utiliser `caisseApi` ; pour les membres, `apiClient`. Ne pas ajouter de nouveau `fetch` direct vers l'API sans raison.
