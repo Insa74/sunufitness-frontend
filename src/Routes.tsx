@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
 // Import page components
 import HomePage from './pages/Home';
@@ -32,7 +32,6 @@ import AgendaPage from './pages/Agenda';
 import PreferencesPage from './pages/Preferences';
 import MenuBoissonsPage from './pages/MenuBoissons';
 import AdminMenuBoissons from './pages/Admin/MenuBoissons';
-import PrepaMarathonPage from './pages/PrepaMarathon';
 import AdminMarathon from './pages/Admin/Marathon';
 import NosCoachesPage from './pages/NosCoaches';
 import AdminCoachesSite from './pages/Admin/CoachesSite';
@@ -76,7 +75,8 @@ const AppRoutes = () => {
         <Route path="/tablette" element={<TablettePage />} />
         <Route path="/mon-qr/:token" element={<MyQrPage />} />
         <Route path="/preferences" element={<PreferencesPage />} />
-        <Route path="/prepa-marathon" element={<PrepaMarathonPage />} />
+        {/* Campagne retirée du site : les anciens liens partagés mènent à l'accueil */}
+        <Route path="/prepa-marathon" element={<Navigate to="/" replace />} />
         <Route path="/nos-coaches" element={<NosCoachesPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
