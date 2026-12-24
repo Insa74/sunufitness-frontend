@@ -33,15 +33,6 @@ const PaymentPage: React.FC = () => {
   const [showOrangeMoneyModal, setShowOrangeMoneyModal] = useState(false);
 
   const WAVE_BASE_URL = 'https://pay.wave.com/m/M_sn_FSX4Hmt6QfQq/c/sn/?amount=';
-  const WAVE_AMOUNTS: Record<number, number> = {
-    4: 5000,
-    14: 15000,
-    15: 22000,
-    1: 30000,
-    2: 150000,
-    3: 300000,
-    9: 55000,
-  };
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
@@ -167,8 +158,8 @@ const PaymentPage: React.FC = () => {
     
     // Wave payment: register subscription then open Wave link
     if (formData.paymentMethod === 'wave') {
-      const serviceId = Number(selectedService.id);
-      const amount = WAVE_AMOUNTS[serviceId] ?? selectedService.price;
+      // Montant demandé = prix affiché (administration), jamais un prix écrit en dur
+      const amount = selectedService.price;
       setSubmitting(true);
       try {
         const isSubscription = selectedService.category === 'subscription';
