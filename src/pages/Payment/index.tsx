@@ -156,7 +156,7 @@ const PaymentPage: React.FC = () => {
     e.preventDefault();
     if (!selectedService) return;
     
-    // Wave payment: register subscription then open Wave link
+    // Wave : enregistrer la demande, puis ouvrir le lien seulement si elle est bien enregistrée
     if (formData.paymentMethod === 'wave') {
       // Montant demandé = prix affiché (administration), jamais un prix écrit en dur
       const amount = selectedService.price;
@@ -189,10 +189,20 @@ const PaymentPage: React.FC = () => {
         const msg = err?.message || '';
         if (msg.toLowerCase().includes("n'est pas actif") || msg.toLowerCase().includes('pas actif')) {
           setShowInactiveModal(true);
-          setSubmitting(false);
           return;
         }
-        // Continue even if API fails — open Wave anyway
+        // Demande non enregistrée : ne pas ouvrir Wave, sinon le membre paierait sans que le club le sache
+        console.error("Erreur lors de l'enregistrement de la demande Wave", err);
+        // Panne réseau, page d'erreur ou message technique en anglais : texte général à la place
+        const technique =
+          !msg || err instanceof Error || /<|^(server error|unauthenticated|too many)/i.test(msg);
+        alert(
+          (technique
+            ? "Votre demande n'a pas pu être enregistrée. Vérifiez votre connexion et réessayez."
+            : msg) +
+            "\n\nWave ne s'est pas ouvert : vous n'avez rien payé. Si le problème continue, écrivez-nous à info@sunufitness.com."
+        );
+        return;
       } finally {
         setSubmitting(false);
       }
