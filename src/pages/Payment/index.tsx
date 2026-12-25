@@ -152,6 +152,56 @@ const PaymentPage: React.FC = () => {
     }));
   };
 
+  // Raison à afficher au membre : panne réseau, page d'erreur ou message technique en anglais → texte général
+  const raisonEchec = (err: unknown): string => {
+    const msg = (err as { message?: string } | null)?.message || '';
+    const technique =
+      !msg || err instanceof Error || /<|^(server error|unauthenticated|too many)/i.test(msg);
+    return technique
+      ? "Votre demande n'a pas pu être enregistrée. Vérifiez votre connexion et réessayez."
+      : msg;
+  };
+
+  // Orange Money : le membre déclare avoir payé → enregistrer la demande « en attente »
+  const handleOrangeMoneyPaye = async () => {
+    if (!selectedService || submitting) return;
+    setSubmitting(true);
+    try {
+      await apiClient.post(API.endpoints.subscriptions, {
+        service_id: selectedService.id,
+        start_date: new Date().toISOString().split('T')[0],
+        auto_renew:
+          selectedService.category === 'subscription' &&
+          ['monthly', 'semestrial', 'annual'].includes(selectedService.type || ''),
+        payment_method: 'mobile_money', // seule valeur acceptée par l'API pour Orange Money
+        payment_reference: null,
+        metadata: {
+          customer: {
+            first_name: formData.firstName,
+            last_name: formData.lastName,
+            email: formData.email,
+            phone: formData.phone,
+            address: formData.address,
+          },
+          service_slug: selectedService.slug,
+          service_title: selectedService.title || selectedService.name,
+          mobile_money_provider: 'orange_money',
+        },
+      });
+      setShowOrangeMoneyModal(false);
+      setShowSuccessModal(true);
+    } catch (err: unknown) {
+      // La fenêtre reste ouverte pour réessayer ; jamais de faux message de succès
+      console.error("Erreur lors de l'enregistrement de la demande Orange Money", err);
+      alert(
+        raisonEchec(err) +
+          "\n\nSi vous avez déjà payé, ne payez pas une deuxième fois : contactez-nous au 71 019 68 68 ou à info@sunufitness.com."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedService) return;
@@ -193,13 +243,8 @@ const PaymentPage: React.FC = () => {
         }
         // Demande non enregistrée : ne pas ouvrir Wave, sinon le membre paierait sans que le club le sache
         console.error("Erreur lors de l'enregistrement de la demande Wave", err);
-        // Panne réseau, page d'erreur ou message technique en anglais : texte général à la place
-        const technique =
-          !msg || err instanceof Error || /<|^(server error|unauthenticated|too many)/i.test(msg);
         alert(
-          (technique
-            ? "Votre demande n'a pas pu être enregistrée. Vérifiez votre connexion et réessayez."
-            : msg) +
+          raisonEchec(err) +
             "\n\nWave ne s'est pas ouvert : vous n'avez rien payé. Si le problème continue, écrivez-nous à info@sunufitness.com."
         );
         return;
@@ -971,16 +1016,15 @@ const PaymentPage: React.FC = () => {
                 </ol>
               </div>
               <button
-                onClick={() => {
-                  setShowOrangeMoneyModal(false);
-                  setShowSuccessModal(true);
-                }}
-                className="w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white py-3 px-6 rounded-[12px] font-bahnschrift font-semibold text-[16px] hover:opacity-90 transition-all duration-300 transform hover:scale-[1.02] shadow-lg"
+                onClick={handleOrangeMoneyPaye}
+                disabled={submitting}
+                className="w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white py-3 px-6 rounded-[12px] font-bahnschrift font-semibold text-[16px] hover:opacity-90 transition-all duration-300 transform hover:scale-[1.02] shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                J'ai effectué le paiement
+                {submitting ? 'Enregistrement…' : "J'ai effectué le paiement"}
               </button>
               <button
                 onClick={() => setShowOrangeMoneyModal(false)}
+                disabled={submitting}
                 className="w-full mt-3 py-3 px-6 border-2 border-gray-300 text-gray-700 rounded-[12px] font-bahnschrift font-semibold text-[16px] hover:bg-gray-50 transition-all duration-300"
               >
                 Annuler
